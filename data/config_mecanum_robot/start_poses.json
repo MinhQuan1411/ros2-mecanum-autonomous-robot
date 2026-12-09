@@ -1,0 +1,44 @@
+{
+ "quan": {
+  "x": 0.052,
+  "y": -0.101,
+  "yaw": 1.5875,
+  "time": 1795109896.6,
+  "source": "2D Pose Estimate (RViz)"
+ },
+ "quan_map": {
+  "x": 0.037,
+  "y": -0.046,
+  "yaw": 1.5596,
+  "time": 1795115984.3,
+  "source": "2D Pose Estimate (RViz)"
+ },
+ "room_map_normalized_4x": {
+  "x": 0.493,
+  "y": -0.188,
+  "yaw": 1.5508,
+  "time": 1795542291.4,
+  "source": "2D Pose Estimate (RViz)"
+ },
+ "room_map_normalized_4x_preclean": {
+  "x": 0.285,
+  "y": -0.04,
+  "yaw": 1.5708,
+  "time": 1795536064.5,
+  "source": "2D Pose Estimate (RViz)"
+ },
+ "map3_map_normalized_4x": {
+  "x": 0.031,
+  "y": -1.023,
+  "yaw": 1.5932,
+  "time": 1795874289.8,
+  "source": "2D Pose Estimate (RViz)"
+ },
+ "map": {
+  "x": 0.077,
+  "y": -0.18,
+  "yaw": 1.5997,
+  "time": 1796585354.4,
+  "source": "2D Pose Estimate (dashboard)"
+ }
+}

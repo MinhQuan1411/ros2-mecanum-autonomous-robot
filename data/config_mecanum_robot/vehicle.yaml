@@ -1,0 +1,12 @@
+# ADR-044: thông số xe (tab Thông số xe) — dùng cho odometry, Nav2, AI
+mass_kg: 4.6
+motor_torque_kgcm: 2.7
+ik_torque_utilization: 0.15
+wheel_diameter_m: 0.08
+chassis_length_m: 0.36
+chassis_width_m: 0.26
+wheelbase_m: 0.237958
+track_width_m: 0.209557
+encoder_ppr_motor: 11.0
+gear_ratio: 103.0
+max_motor_rpm: 60.0

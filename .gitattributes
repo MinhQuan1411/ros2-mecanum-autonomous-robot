@@ -1,0 +1,22 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.stl binary
+*.STL binary
+*.SLDASM binary
+*.SLDPRT binary
+*.pgm binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.onnx binary
+*.aia binary
+*.bt binary
+*.data binary
+*.posegraph binary
+*.npz binary
+*.dae binary
+*.DXF binary
+*.dxf binary
+*.SLDDRW binary

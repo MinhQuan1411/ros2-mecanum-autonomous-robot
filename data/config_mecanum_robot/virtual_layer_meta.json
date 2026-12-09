@@ -1,0 +1,6 @@
+{
+  "updated_at": "2026-12-06 19:03:27",
+  "map_yaml": "/home/minhquan/maps/DoAn_map_normalized_4x_edited/map.yaml",
+  "forms": "/home/minhquan/.config/mecanum_robot/virtual_layer_forms.yaml",
+  "costmap_profile": "/home/minhquan/maps/DoAn_map_normalized_4x_edited/nav2_cost_profiles.yaml"
+}

@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "map": {
+    "width": 332,
+    "height": 340,
+    "resolution": 0.0125,
+    "origin": [
+      -0.801,
+      -1.69,
+      0
+    ],
+    "pixels": 112880
+  },
+  "virtual": {
+    "shape_count": 0,
+    "form_count": 0,
+    "wkt_roundtrip": true,
+    "cost_levels": [
+      254,
+      253,
+      200,
+      50
+    ]
+  },
+  "cost_profiles": {
+    "static": {
+      "inflation_radius_m": 0.21,
+      "cost_scaling_factor": 10.0,
+      "source": "static_map"
+    },
+    "dynamic": {
+      "inflation_radius_m": 0.21,
+      "cost_scaling_factor": 10.0,
+      "obstacle_range_m": 2.5,
+      "raytrace_range_m": 3.0,
+      "observation_sources": [
+        "scan"
+      ],
+      "writes_pgm": false
+    },
+    "virtual": {
+      "cost_mode": "legacy",
+      "inflation_radius_m": 0.0,
+      "cost_scaling_factor": 10.0,
+      "enabled": true,
+      "max_cost": 254,
+      "cost_levels": [
+        254,
+        253,
+        200,
+        50
+      ]
+    }
+  },
+  "nav2_params_sha256": "22bf75ced2d48b1ca974d8a52bb1ea2edebd92ffef75294caba2ad474dc64770",
+  "nav2_params_unchanged": true,
+  "warnings": [],
+  "writes_runtime_config": false
+}

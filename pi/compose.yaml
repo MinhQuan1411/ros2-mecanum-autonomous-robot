@@ -1,0 +1,45 @@
+services:
+  hardware_gateway:
+    build:
+      context: ..
+      dockerfile: pi/Dockerfile
+    image: mecanum-robot-humble:local
+    network_mode: host
+    ipc: host
+    restart: unless-stopped
+    # Giới hạn log (RESOURCE_AUDIT_2026-11-14): tối đa 3 × 10 MB, tránh đầy thẻ nhớ khi chạy lâu.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      ROS_DOMAIN_ID: "17"
+      ROS_LOCALHOST_ONLY: "0"
+      # Discovery Server trên WSL (tools/TUNNEL.md, ADR-012). Thiếu biến này
+      # thì Pi không đăng ký với server và laptop thấy ESP32/STM32/IMU/LiDAR
+      # OFFLINE. Lệnh ros2 CLI trên laptop phải đặt ROS_SUPER_CLIENT=TRUE.
+      ROS_DISCOVERY_SERVER: "${MECANUM_DISCOVERY_SERVER:-10.200.0.1:11812}"
+      FASTRTPS_DEFAULT_PROFILES_FILE: /fastdds/pi.xml
+    devices:
+      - /dev/robot_esp32:/dev/robot_esp32
+      - /dev/robot_lidar:/dev/robot_lidar
+      - /dev/serial0:/dev/serial0
+      - /dev/i2c-1:/dev/i2c-1
+    # Gamepad support: bind-mount the input directory so js0 can appear after
+    # the controller pairs, without recreating the container.
+    device_cgroup_rules:
+      - 'c 13:* rwm'
+    volumes:
+      - /dev/input:/dev/input
+      - ../src/mecanum_robot/config:/robot_config:ro
+      - ../tools/fastdds:/fastdds:ro
+    group_add:
+      - dialout
+      - video
+      - input
+    # Camera is deliberately off. The Pi launch script is the supported path
+    # for opting in to USB camera use; it binds /dev/video0 only on request.
+    command: ["ros2", "launch", "mecanum_robot", "robot.launch.py", "camera:=false"]
+    labels:
+      robot.role: "io-gateway-only"

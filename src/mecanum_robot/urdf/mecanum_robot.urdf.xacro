@@ -1,0 +1,306 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mecanum_robot">
+  <!-- mica2d.DXF is authoritative for planar geometry and wheel centres.
+       CAD uses X=right/Y=front; ROS base_link uses X=front/Y=left/Z=up. -->
+  <!-- 0.003 m is only an editable visualization placeholder; the DXF does
+       not encode plate thickness. 0.037 m is likewise provisional wheel data,
+       not a dimension extracted from mica2d.DXF. -->
+  <xacro:arg name="chassis_thickness" default="0.003"/>
+  <xacro:arg name="wheel_width" default="0.037"/>
+  <!-- ADR-019: the camera is a normal component frame (like laser/imu_link).
+       Empty camera_xyz/camera_rpy fall back to the measured pose (ADR-018);
+       app.py passes the operator calibration YAML when it is valid. -->
+  <xacro:arg name="camera_tf" default="true"/>
+  <xacro:arg name="camera_xyz" default=""/>
+  <xacro:arg name="camera_rpy" default=""/>
+  <xacro:property name="camera_xyz_value" value="${'$(arg camera_xyz)'.strip() or '0.1766 0 0.140'}"/>
+  <xacro:property name="camera_rpy_value" value="${'$(arg camera_rpy)'.strip() or '0 0 0.14415'}"/>
+  <!-- ADR-022: camera_link follows the robot body (X nose, Y left, Z up); the calibrated
+       orientation camera_rpy (R_cal = Rz(y)Ry(p)Rx(r)) lives in camera_optical_joint:
+       R_optical = R_cal * R_opt, R_opt = rpy(-pi/2, 0, -pi/2).  base_link -> camera_optical_frame
+       is therefore exactly what it was before (overlay / 3D cloud unchanged). -->
+  <!-- Chỉ HÌNH camera nâng lên cho khỏi xuyên tấm tầng 3 (xem camera_cad_visual); trục không đổi. -->
+  <xacro:property name="camera_visual_lift_z" value="0.011"/>
+  <xacro:property name="cam_r" value="${float(camera_rpy_value.split()[0])}"/>
+  <xacro:property name="cam_p" value="${float(camera_rpy_value.split()[1])}"/>
+  <xacro:property name="cam_y" value="${float(camera_rpy_value.split()[2])}"/>
+  <xacro:property name="cam_c01" value="${cos(cam_y)*sin(cam_p)*sin(cam_r) - sin(cam_y)*cos(cam_r)}"/>
+  <xacro:property name="cam_c11" value="${sin(cam_y)*sin(cam_p)*sin(cam_r) + cos(cam_y)*cos(cam_r)}"/>
+  <xacro:property name="cam_c20" value="${-sin(cam_p)}"/>
+  <xacro:property name="cam_c21" value="${cos(cam_p)*sin(cam_r)}"/>
+  <xacro:property name="cam_c22" value="${cos(cam_p)*cos(cam_r)}"/>
+  <xacro:property name="camera_optical_rpy_value"
+      value="${'%.9f %.9f %.9f' % (atan2(-cam_c22, cam_c20), atan2(cam_c21, sqrt(cam_c22**2 + cam_c20**2)), atan2(-cam_c11, -cam_c01))}"/>
+  <!-- Restore the detailed centered SolidWorks assembly by default. Its body
+       mesh has the four exact CAD wheel components split out for animation. -->
+  <xacro:arg name="use_complete_cad_visual" default="true"/>
+  <!-- The laser frame IS the C1M1 device frame: the driver's scan angle 0 is
+       the device "dead ahead" axis, and the device is mounted with that axis
+       on the robot nose (verified against the CAD mount, the camera image
+       and the live /scan profile on 2026-10-20).  The frame therefore keeps
+       the robot convention (X = nose/forward, Y = left, Z = up) with NO yaw
+       offset - rotating it would rotate the whole map.  The sector logic
+       reads its own offset from config/robot.yaml (lidar_yaw_offset_deg). -->
+  <xacro:property name="chassis_thickness" value="${float('$(arg chassis_thickness)')}"/>
+  <xacro:property name="wheel_width" value="${float('$(arg wheel_width)')}"/>
+  <xacro:property name="wheel_radius" value="0.040"/>
+
+  <material name="mica_blue"><color rgba="0.08 0.35 0.75 0.72"/></material>
+  <material name="wheel_black"><color rgba="0.045 0.045 0.045 1"/></material>
+  <material name="sensor_red"><color rgba="0.9 0.15 0.05 1"/></material>
+  <material name="lidar_dark"><color rgba="0.06 0.06 0.07 1"/></material>
+  <material name="cad_robot"><color rgba="0.52 0.56 0.62 1"/></material>
+
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <!-- Preserve the measured/project wheel-ground height relationship. -->
+    <origin xyz="0 0 0.065" rpy="0 0 0"/>
+  </joint>
+  <link name="base_link"/>
+
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="chassis_link">
+    <xacro:if value="$(arg use_complete_cad_visual)">
+      <visual name="complete_robot_cad_visual">
+        <!-- Complete_centered.SLDASM body, with wheel component faces
+             removed so each wheel is rendered once as a URDF visual below. -->
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+        <mesh filename="package://mecanum_robot/meshes/complete_robot_rviz_body.stl"
+              scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="cad_robot"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="$(arg use_complete_cad_visual)">
+      <visual>
+        <!-- Lightweight fallback generated from mica2d.DXF. -->
+        <origin xyz="0 0 ${-chassis_thickness / 2.0}" rpy="0 0 -1.57079632679"/>
+        <geometry>
+          <mesh filename="package://mecanum_robot/meshes/chassis.stl"
+                scale="0.001 0.001 ${chassis_thickness}"/>
+        </geometry>
+        <material name="mica_blue"/>
+      </visual>
+    </xacro:unless>
+    <!-- Collision is deliberately independent from the visual mesh. It is a
+         conservative primitive using the exact 260 x 360 mm CAD envelope. -->
+    <collision>
+      <geometry><box size="0.360 0.260 ${chassis_thickness}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="4.6"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.028" ixy="0" ixz="0" iyy="0.052" iyz="0" izz="0.075"/>
+    </inertial>
+  </link>
+
+  <xacro:macro name="mecanum_wheel" params="prefix x y mesh">
+    <!-- Each wheel has a continuous joint matching the names published in
+         /joint_states by laptop_controller.  The joint origin is the axle
+         centre, and the axle is parallel to body Y (left/right).  Thus X
+         stays the robot-forward direction at zero angle, while the wheel
+         mesh and its TF frame rotate together around the physical axle. -->
+    <link name="${prefix}_wheel_link">
+      <xacro:if value="$(arg use_complete_cad_visual)">
+        <visual>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <mesh filename="package://mecanum_robot/meshes/${prefix}_wheel_cad.stl"
+                  scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="wheel_black"/>
+        </visual>
+      </xacro:if>
+      <xacro:unless value="$(arg use_complete_cad_visual)">
+        <visual>
+          <!-- Wheel meshes use CAD axes; rotate them with the chassis. -->
+          <origin xyz="0 0 0" rpy="0 0 -1.57079632679"/>
+          <geometry>
+            <mesh filename="package://mecanum_robot/meshes/${mesh}" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="wheel_black"/>
+        </visual>
+      </xacro:unless>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.35"/>
+        <inertia ixx="0.000280" ixy="0" ixz="0" iyy="0.000180" iyz="0" izz="0.000180"/>
+      </inertial>
+      <!-- Black axle marker centered on the moving wheel frame. -->
+      <visual name="${prefix}_wheel_zero_marker">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><box size="0.008 0.050 0.008"/></geometry>
+        <material name="lidar_dark"/>
+      </visual>
+    </link>
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <!-- Axle centre: base_footprint is 65 mm above the ground and wheel
+           radius is 40 mm, so the wheel centre is z = -25 mm in base_link. -->
+      <origin xyz="${x} ${y} -0.025" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="10" velocity="30"/>
+      <dynamics damping="0.05" friction="0.02"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- X configuration from the supplied top-view reference:
+       FL and RR share one roller handedness; FR and RL share the opposite. -->
+  <!-- Exact CAD centres transformed by (x_ros,y_ros)=(y_cad,-x_cad). -->
+  <xacro:mecanum_wheel prefix="front_left"  x="0.119000"  y="0.1047785"  mesh="mecanum_x_fl_rr.stl"/>
+  <xacro:mecanum_wheel prefix="front_right" x="0.119000"  y="-0.1047785" mesh="mecanum_x_fr_rl.stl"/>
+  <xacro:mecanum_wheel prefix="rear_left"   x="-0.118958" y="0.1047785"  mesh="mecanum_x_fr_rl.stl"/>
+  <xacro:mecanum_wheel prefix="rear_right"  x="-0.118958" y="-0.1047785" mesh="mecanum_x_fl_rr.stl"/>
+
+  <!-- The C1 housing is extracted from the full CAD assembly and leveled
+       independently, so correcting its small CAD tilt does not rotate chassis.
+       It is drawn on the single "laser" frame (21.2 mm above that frame, i.e.
+       around the axle of the housing) so the TF tree carries exactly one
+       frame per component. -->
+  <link name="laser">
+    <xacro:if value="$(arg use_complete_cad_visual)">
+      <visual name="upright_c1m1_cad_visual">
+        <origin xyz="0 0 -0.01125" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://mecanum_robot/meshes/rplidar_c1_upright.stl"
+                scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="lidar_dark"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="$(arg use_complete_cad_visual)">
+      <visual>
+        <origin xyz="0 0 -0.01065" rpy="0 0 0"/>
+        <geometry><box size="0.0556 0.0556 0.0413"/></geometry>
+        <material name="lidar_dark"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 0.0101" rpy="0 0 0"/>
+        <geometry><mesh filename="package://mecanum_robot/meshes/c1m1_lidar_top.dae"/></geometry>
+      </visual>
+    </xacro:unless>
+    <collision>
+      <!-- The collision box still wraps the housing; it is offset down by the
+           half height below the housing top, which is 10 mm above the laser
+           frame (scan-window middle, see laser_joint). -->
+      <origin xyz="0 0 -0.01185" rpy="0 0 0"/>
+      <geometry><box size="0.0648 0.0561 0.0437"/></geometry>
+    </collision>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/><child link="laser"/>
+    <!-- The laser frame follows the robot convention, exactly like the
+         camera: X towards the nose (the camera side), Y to the left, Z up.
+         The C1M1 "dead ahead" axis (driver scan angle 0) points to the robot
+         REAR, so the republished scan is rotated by 180 deg (see
+         align_scan_to_robot_frame in control_logic.py) - that way the scan
+         angles and this frame describe the same direction and RViz/Nav2
+         draw the beam where it really is.  The housing keeps yaw 0 because
+         the USB cable really does exit towards the rear.
+         The frame is the SCAN ORIGIN: the C1M1 sweeps with a rotating core
+         under the glass window on the top face, and the datasheet puts the
+         device origin at "the rotating center of the range scanner core" -
+         the standard ROS practice is to put the laser frame exactly there.
+         MEASURED 2026-11-15 on the real robot (wheels on the floor, base_link is
+         65 mm above the floor): middle of the scan window 250 mm, top of the
+         housing 260 mm, camera lens centre 205 mm above the floor.  So the scan
+         plane is z = 0.185 in base_link and the housing top is 10 mm above this
+         frame (the CAD stack-up 0.1800506 put the frame on the lid and drew the
+         housing 15 mm too low).  ADR-018. -->
+    <origin xyz="0.1028 0 0.185" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Camera frame: see camera_link at the end of this file (ADR-019).
+       RGB still travels over HTTP only. -->
+
+  <!-- MPU6050 marker.  The board sits on the top of tier 3, exactly at the
+       robot's centre (CAD shows the small parts at CAD x ~ -9 mm, y ~ 0,
+       tier-3 top face at z = 138 mm).  The black box is drawn in BOTH visual
+       modes so the sensor can always be picked out in RViz, next to the
+       black C1M1 housing and the four black mecanum wheels. -->
+  <link name="imu_link">
+    <visual name="mpu6050_marker">
+      <!-- The board keeps its place on the tier-3 plate (138 mm .. 142 mm);
+           only the frame moved down to the BOTTOM face of the board. -->
+      <origin xyz="0 0 0.002" rpy="0 0 0"/>
+      <geometry><box size="0.021 0.016 0.004"/></geometry>
+      <material name="lidar_dark"/>
+    </visual>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/><child link="imu_link"/>
+    <!-- Robot centre (x = 0, y = 0), on top of tier 3 (plate at z = 138 mm).
+         The frame sits on the BOTTOM face of the board, like every other
+         component frame, and keeps the robot convention (X = nose/forward,
+         Y = left, Z = up). -->
+    <origin xyz="0 0 0.138" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:if value="$(arg camera_tf)">
+    <!-- camera_link = optical centre of the USB camera (measured xyz, ADR-018), axes
+         aligned with the robot body: X forward, Y left, Z up (ADR-022).  The calibrated
+         viewing direction (ADR-014 yaw) is carried by camera_optical_frame.  The black block is
+         the camera body split out of the CAD assembly (scripts/split_cad_camera.py)
+         and expressed in this frame, drawn black like the C1M1. -->
+    <link name="camera_link">
+      <xacro:if value="$(arg use_complete_cad_visual)">
+        <visual name="camera_cad_visual">
+          <!-- Hình nâng 11 mm: tâm ống kính đo thật z 0.140 nằm dưới mặt tấm tầng 3 CAD (z 0.131–0.137) nên
+               hình 27 mm cao bị tấm xuyên qua; nâng để đáy hình ở 0.1375 (ngồi trên tấm). Trục camera_link
+               KHÔNG đổi (vẫn ở tâm ống kính đo được) ⇒ chấm LiDAR/3D không đổi. Lệch ~1 cm số đo↔CAD còn mở. -->
+          <origin xyz="0 0 ${camera_visual_lift_z}" rpy="0 0 0"/>
+          <geometry>
+            <mesh filename="package://mecanum_robot/meshes/camera_cad.stl" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="lidar_dark"/>
+        </visual>
+      </xacro:if>
+      <xacro:unless value="$(arg use_complete_cad_visual)">
+        <visual>
+          <!-- 28 mm deep body behind the lens glass; glass ~4 mm in front of the
+               optical centre (ruler 2026-11-15: LiDAR front edge -> glass 50 mm). -->
+          <origin xyz="-0.010 0.004 ${camera_visual_lift_z}" rpy="0 0 0"/>
+          <geometry><box size="0.028 0.102 0.027"/></geometry>
+          <material name="lidar_dark"/>
+        </visual>
+      </xacro:unless>
+    </link>
+    <joint name="camera_joint" type="fixed">
+      <parent link="base_link"/><child link="camera_link"/>
+      <!-- ADR-022: no rotation here - camera_link axes = robot body axes. -->
+      <origin xyz="${camera_xyz_value}" rpy="0 0 0"/>
+    </joint>
+    <link name="camera_optical_frame"/>
+    <joint name="camera_optical_joint" type="fixed">
+      <parent link="camera_link"/><child link="camera_optical_frame"/>
+      <!-- camera_link: X forward/Y left/Z up; optical: X right/Y down/Z forward.
+           REP-103 camera_link (X fwd, Y left, Z up) -> optical (X right, Y down,
+           Z fwd) is the fixed rpy (-pi/2, 0, -pi/2).  The previous value
+           (+pi/2, 0, +pi/2) maps optical +X to link +Y and optical +Y to link
+           +Z, i.e. it rotated the projected cloud 180 deg in the image plane.
+           Verified numerically against the transform used by
+           test_camera_lidar_fusion (laser +X -> optical +Z, laser +Y -> optical -X). -->
+      <!-- ADR-022: the calibrated camera orientation is folded in here (see camera_optical_rpy_value). -->
+      <origin xyz="0 0 0" rpy="${camera_optical_rpy_value}"/>
+    </joint>
+  </xacro:if>
+
+  <!-- The four ultrasonic stations are tier-2 devices and their frames were
+       removed together with the camera frame: the TF tree now only carries
+       the parts the operator has to recognise (C1M1, MPU6050, the four
+       wheel-top markers).  The ESP32 telemetry for these sensors is still
+       fused into the clearance logic, it simply has no TF frame of its own
+       any more. -->
+</robot>

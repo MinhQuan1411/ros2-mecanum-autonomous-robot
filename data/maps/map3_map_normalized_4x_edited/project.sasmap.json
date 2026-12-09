@@ -1,0 +1,65 @@
+{
+  "schema": "mecanum_pre_nav_project/v1",
+  "saved_at": "2026-12-03T03:06:12+0700",
+  "meta": {
+    "image": "map3_map_normalized_4x.pgm",
+    "mode": "trinary",
+    "resolution": 0.0125,
+    "origin": [
+      -0.801,
+      -1.69,
+      0
+    ],
+    "negate": 0,
+    "occupied_thresh": 0.65,
+    "free_thresh": 0.196,
+    "width": 332,
+    "height": 340
+  },
+  "source_name": "map3_map_normalized_4x",
+  "has_keepout_mask": true,
+  "sas_shapes": [],
+  "virtual_shapes": [],
+  "cost_profiles": {
+    "schema": "mecanum_pre_nav_cost_profiles/v1",
+    "preset_selected": "Custom",
+    "static": {
+      "inflation_radius_m": 0.21,
+      "cost_scaling_factor": 10.0,
+      "source": "static_map"
+    },
+    "dynamic": {
+      "inflation_radius_m": 0.21,
+      "cost_scaling_factor": 10.0,
+      "obstacle_range_m": 2.5,
+      "raytrace_range_m": 3.0,
+      "observation_sources": [
+        "scan"
+      ],
+      "writes_pgm": false
+    },
+    "virtual": {
+      "cost_mode": "legacy",
+      "inflation_radius_m": 0.0,
+      "cost_scaling_factor": 10.0,
+      "enabled": true,
+      "max_cost": 254,
+      "cost_levels": [
+        254,
+        253,
+        200,
+        50
+      ]
+    },
+    "presets": {
+      "Custom": {
+        "inflation_radius_m": 0.21,
+        "cost_scaling_factor": 10.0,
+        "local_inflation_radius_m": 0.21,
+        "mppi_inflation_radius_m": 0.21
+      }
+    },
+    "inscribed_radius_m": 0.14
+  },
+  "preview_mode": "combined"
+}

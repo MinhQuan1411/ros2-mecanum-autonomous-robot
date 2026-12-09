@@ -1,0 +1,62 @@
+schema_version: 1
+map_yaml: room_map_normalized_4x.yaml
+map_yaml_sha256: cd534305d071ce01cda8d431f89b2d48c2a0272adbec1802b24ce18654cc8aa5
+map_pgm: room_map_normalized_4x.pgm
+map_pgm_sha256: a86e9941523fb942e60fddada31bee077d77f164d814f4737131a468ec36fc91
+resolution: 0.0125
+shape:
+- 420
+- 332
+inscribed_radius_m: 0.14
+circumscribed_radius_m: 0.23600847442411893
+static_inflation:
+  inflation_radius_m: 0.34
+  cost_scaling_factor: 10.0
+virtual_inflation:
+  inflation_radius_m: 0.34
+  cost_scaling_factor: 10.0
+footprint: &id001
+- - 0.19
+  - 0.14
+- - 0.19
+  - -0.14
+- - -0.19
+  - -0.14
+- - -0.19
+  - 0.14
+preset_selected: Custom
+presets:
+  Gọn (mặc định):
+    inflation_radius_m: 0.2
+    cost_scaling_factor: 35.47052843082113
+  Giống tác giả:
+    inflation_radius_m: 0.34
+    cost_scaling_factor: 8.087030410416386
+  Tối thiểu:
+    inflation_radius_m: 0.165
+    cost_scaling_factor: 57.403381011572904
+  Custom:
+    inscribed_radius_m: 0.14
+    inflation_radius_m: 0.34
+    local_inflation_radius_m: 0.34
+    mppi_inflation_radius_m: 0.34
+    cost_scaling_factor: 10.0
+    virtual_inflation_radius_m: 0.34
+    virtual_cost_scaling_factor: 10.0
+    footprint: *id001
+profile_summary:
+  min_half_width_m: 0.45000001788139343
+  feasible: true
+  geometry_blocked: false
+  warnings: []
+constants:
+  C_CENTER_MAX: 80
+  G_MIN: 0.06
+  MARGIN: 0.03
+  EDGE_COSTS:
+  - 30
+  - 40
+  - 50
+  - 60
+  MIN_SNAP_M: 0.1
+source: manual

@@ -1,0 +1,23 @@
+# 2026-11-18 13:27 scripts/calibrate_ruler.py --solve: thùng 37.5 cm ở [1.5, 2.0] m (thước, vạch 0 = mặt kính). Do not hand-edit.
+image_width: 640
+image_height: 480
+camera_matrix:
+- - 861.713
+  - 0.0
+  - 320.0
+- - 0.0
+  - 861.713
+  - 240.0
+- - 0.0
+  - 0.0
+  - 1.0
+distortion_coefficients:
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+reprojection_error: 1.0
+calibration_valid: true
+calibration_method: ruler_box
+calibration_poses: 2

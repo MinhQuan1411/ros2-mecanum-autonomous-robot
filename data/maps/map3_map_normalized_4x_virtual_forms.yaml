@@ -1,0 +1,6 @@
+# Map: map3_map_normalized_4x.yaml
+# Toạ độ mét trong frame map; THICKNESS là BÁN KÍNH (nửa bề rộng).
+# forms: dữ liệu gửi Nav2 (polyline tách đoạn). shapes: đối tượng logic cho editor — plugin bỏ qua khối này.
+forms: []
+shapes:
+  []

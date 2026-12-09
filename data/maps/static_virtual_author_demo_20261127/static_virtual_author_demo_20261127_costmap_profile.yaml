@@ -1,0 +1,56 @@
+studio_version: 1
+map_yaml: /home/minhquan/maps/static_virtual_author_demo_20261127/static_virtual_author_demo_20261127.yaml
+preset_selected: Zip Hybrid (k=3.0, r=0.34)
+presets:
+  Zip Hybrid (k=3.0, r=0.34):
+    inscribed_radius_m: 0.14
+    inflation_radius_m: 0.34
+    local_inflation_radius_m: 0.34
+    mppi_inflation_radius_m: 0.34
+    cost_scaling_factor: 3.0
+    virtual_inflation_radius_m: 0.34
+    virtual_cost_scaling_factor: 3.0
+    footprint: &id001
+    - - 0.19
+      - 0.14
+    - - 0.19
+      - -0.14
+    - - -0.19
+      - -0.14
+    - - -0.19
+      - 0.14
+  Custom:
+    inscribed_radius_m: 0.14
+    inflation_radius_m: 0.34
+    local_inflation_radius_m: 0.34
+    mppi_inflation_radius_m: 0.34
+    cost_scaling_factor: 3.0
+    virtual_inflation_radius_m: 0.34
+    virtual_cost_scaling_factor: 3.0
+    footprint: *id001
+inscribed_radius_m: 0.14
+inflation_radius_m: 0.34
+local_inflation_radius_m: 0.34
+mppi_inflation_radius_m: 0.34
+cost_scaling_factor: 3.0
+virtual_inflation_radius_m: 0.34
+virtual_cost_scaling_factor: 3.0
+footprint: *id001
+global_costmap:
+  resolution: 0.0125
+  update_frequency: 1.0
+  publish_frequency: 1.0
+  rolling_window: false
+  transform_tolerance: 0.5
+  global_frame: map
+  robot_base_frame: base_link
+local_costmap:
+  resolution: 0.025
+  update_frequency: 5.0
+  publish_frequency: 5.0
+  rolling_window: true
+  transform_tolerance: 0.5
+  global_frame: odom
+  robot_base_frame: base_link
+write_runtime_params: false
+preview_color_mode: static_rviz_virtual_distinct

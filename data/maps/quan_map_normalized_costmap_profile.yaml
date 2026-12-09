@@ -1,0 +1,48 @@
+schema_version: 1
+map_yaml: quan_map_normalized.yaml
+map_yaml_sha256: 179d4c160b001bc10a26398d05f67f88612e10f0b18ce577c725349ecbb86167
+map_pgm: quan_map_normalized.pgm
+map_pgm_sha256: 3a7938c492fbed0d9e237c68f1cfd390b50ac3617778bf88b6d649c91676501e
+resolution: 0.0125
+shape:
+- 328
+- 364
+inscribed_radius_m: 0.14
+circumscribed_radius_m: 0.23600847442411893
+footprint:
+- - 0.19
+  - 0.14
+- - 0.19
+  - -0.14
+- - -0.19
+  - -0.14
+- - -0.19
+  - 0.14
+preset_selected: Gọn (mặc định)
+presets:
+  Gọn (mặc định):
+    inflation_radius_m: 0.165
+    cost_scaling_factor: 85.1292682339707
+  Giống tác giả:
+    inflation_radius_m: 0.34
+    cost_scaling_factor: 8.087030410416386
+  Tối thiểu:
+    inflation_radius_m: 0.165
+    cost_scaling_factor: 57.403381011572904
+profile_summary:
+  min_half_width_m: 0.08749999850988388
+  feasible: false
+  geometry_blocked: true
+  warnings:
+  - Cổ chai hẹp nhất 0.087 m < inscribed 0.14 m ⇒ tâm xe không đi qua được.
+constants:
+  C_CENTER_MAX: 80
+  G_MIN: 0.06
+  MARGIN: 0.03
+  EDGE_COSTS:
+  - 30
+  - 40
+  - 50
+  - 60
+  MIN_SNAP_M: 0.1
+source: manual

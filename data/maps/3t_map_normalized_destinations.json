@@ -1,0 +1,20 @@
+[
+  {
+    "label": "Station A",
+    "x": 0.94,
+    "y": 2.28,
+    "theta": 0.0
+  },
+  {
+    "label": "Station B",
+    "x": 1.17,
+    "y": 0.55,
+    "theta": 0.0
+  },
+  {
+    "label": "Station C",
+    "x": -0.39,
+    "y": -0.84,
+    "theta": 0.0
+  }
+]

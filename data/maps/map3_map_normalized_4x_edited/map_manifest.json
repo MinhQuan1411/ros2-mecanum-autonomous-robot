@@ -1,0 +1,42 @@
+{
+  "schema": "mecanum_pre_nav_manifest/v1",
+  "saved_at": "2026-12-03T03:06:12+0700",
+  "output_dir": "/home/minhquan/maps/map3_map_normalized_4x_pre_nav_20261203_030612",
+  "frame": "map",
+  "files": {
+    "map.pgm": {
+      "sha256": "53a7e10d1eb6769302ac5486fb957637061715f622c28a14d86819953c481d98",
+      "bytes": 112895
+    },
+    "map.yaml": {
+      "sha256": "8e09ad74630b14c14cf2b924af1149954cad89cbed6adeaab947509b3117debe",
+      "bytes": 128
+    },
+    "virtual_layer_forms.yaml": {
+      "sha256": "3c29d0e91f97c4abb644a1d468002a6e665155d4c930d2dfd803ba6d3af8566e",
+      "bytes": 10
+    },
+    "virtual_shapes.json": {
+      "sha256": "a2ffcb9e221ae8a05525084ad1a58841fb5ea316ed9b61b887bddbcf662bd44e",
+      "bytes": 111
+    },
+    "nav2_cost_profiles.yaml": {
+      "sha256": "1cc2a4fc58c6df2bcbadf8d8caa55d184b5f82d21424f4abb80c9cb016cd0755",
+      "bytes": 646
+    },
+    "project.sasmap.json": {
+      "sha256": "ecb1f4e13b9c080d57b67e414f84305d8c29f9e6246aa999ec1ad0d779259e82",
+      "bytes": 1457
+    },
+    "map_manifest.json": {
+      "sha256": "a77dd384777bd70d18e4ae0ee022af8cff22ee03ae18be520574613287414c83",
+      "bytes": 1213
+    },
+    "validation_report.json": {
+      "sha256": "f28c0b5be29ff26db7445917f605a94097ef0995b62eb6641cdc0377b06bec52",
+      "bytes": 1147
+    }
+  },
+  "nav2_params_sha256_before": "22bf75ced2d48b1ca974d8a52bb1ea2edebd92ffef75294caba2ad474dc64770",
+  "rule": "new-directory-only; never overwrite ~/maps; runtime config untouched"
+}

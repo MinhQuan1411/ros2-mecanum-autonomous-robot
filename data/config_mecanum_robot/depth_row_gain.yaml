@@ -1,0 +1,19 @@
+# Bù lệch theo hàng ảnh của Depth Anything (scripts/calibrate_depth_rows.py, ADR-020)
+ny:
+- 0.075
+- 0.125
+- 0.175
+- 0.225
+- 0.275
+gain:
+- 0.97955
+- 1.00393
+- 1.02183
+- 1.03117
+- 1.03785
+meta:
+  created: 2026-11-18 13:29
+  frames: 8
+  plane_from_lens_cm: 200.4
+  anchor_ny: 0.1169
+  method: vertical plane, ADR-020
