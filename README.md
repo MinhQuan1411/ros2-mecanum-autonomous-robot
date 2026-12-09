@@ -8,6 +8,15 @@
 > Kế hoạch kỹ thuật: [`docs/PLAN_CAMERA_LIDAR_AI.md`](docs/PLAN_CAMERA_LIDAR_AI.md) ·
 > Đặc tả costmap SAS: [`docs/SAS_COSTMAP_PREVIEW_SPEC.md`](docs/SAS_COSTMAP_PREVIEW_SPEC.md)
 
+## 🎥 Video demo
+
+| Video | Nội dung |
+|---|---|
+| [▶ Video_RobotTuHanhROS2.mp4](https://github.com/MinhQuan1411/ros2-mecanum-autonomous-robot/releases/download/v1.0/Video_RobotTuHanhROS2.mp4) | Robot tự hành Nav2 trên bản đồ (42 MB) |
+| [▶ Video_RaLenhGiongNoi.mp4](https://github.com/MinhQuan1411/ros2-mecanum-autonomous-robot/releases/download/v1.0/Video_RaLenhGiongNoi.mp4) | Ra lệnh cho robot bằng giọng nói tiếng Việt (92 MB) |
+
+Video được lưu ở mục [Releases v1.0](https://github.com/MinhQuan1411/ros2-mecanum-autonomous-robot/releases/tag/v1.0) để repo git không bị nặng.
+
 ## Cấu trúc repo
 
 | Thư mục | Nội dung |
