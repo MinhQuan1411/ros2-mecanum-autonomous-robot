@@ -10,12 +10,12 @@
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
 
 ## 🎥 Video demo
 
@@ -61,19 +61,44 @@ Mọi thuật toán cấp cao đều chạy trên laptop Ubuntu.
 
 ## Kiến trúc đã chốt
 
-```text
-Ubuntu laptop/WSL (app.py: dashboard, điều khiển, odometry,
-                   Madgwick + robot_localization EKF, SLAM/Nav2, RViz2)
-             │ Wi-Fi, ROS_DOMAIN_ID=17
-             ▼
-Raspberry Pi 4 — quan@192.168.137.67
-  ├─ ROS↔serial bridge → USB ESP32 (4 ultrasonic + servo + 4 encoder)
-  ├─ ROS↔serial bridge → GPIO UART ↔ STM32 PA10/RX, PA9/TX
-  ├─ ICM-20948         → GPIO I2C-1, /imu/data_raw (25 Hz; accel + gyro)
-  ├─ ST-Link/V2        → SWD STM32 PA13/PA14 (chỉ nạp/debug)
-  ├─ camera driver     → JPEG ROS topic (tùy chọn, tắt mặc định)
-  └─ LiDAR driver      → /scan
+```mermaid
+flowchart TB
+    subgraph LAP["💻 Ubuntu laptop / WSL · app.py"]
+        DASH["🖥️ Dashboard · điều khiển"]
+        LOC["📍 Odometry · Madgwick<br/>+ robot_localization EKF"]
+        NAV["🗺️ SLAM / Nav2 · RViz2"]
+    end
+    subgraph PI["🍓 Raspberry Pi 4"]
+        B1["ROS ↔ serial bridge<br/>USB"]
+        B2["ROS ↔ serial bridge<br/>GPIO UART"]
+        IMU["🧭 ICM-20948 · I2C-1<br/>/imu/data_raw 25 Hz"]
+        CAM["📷 Camera driver<br/>JPEG topic (tuỳ chọn)"]
+        LID["📡 LiDAR driver → /scan"]
+    end
+    ESP["🎛️ ESP32<br/>4 siêu âm · servo · 4 encoder"]
+    STM["🎛️ STM32<br/>PA10 RX / PA9 TX"]
+    STL["🔧 ST-Link/V2<br/>chỉ nạp / debug"]
+    LAP <-->|"Wi-Fi · ROS_DOMAIN_ID=17"| PI
+    B1 <-->|"USB"| ESP
+    B2 <-->|"UART"| STM
+    PI -.-> STL -.->|"SWD PA13 / PA14"| STM
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class DASH,LOC,NAV proc
+    class B1,B2 comm
+    class IMU,CAM,LID input
+    class ESP,STM ctrl
+    class STL out
+    style LAP fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style PI fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
 ```
+
+<sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 
 Trên laptop, `imu_timestamp_sync` giữ nguyên `/imu/data_raw` để chẩn đoán và
 đóng dấu bản sao `/imu/data_raw_local` theo đồng hồ laptop trước khi đưa vào
