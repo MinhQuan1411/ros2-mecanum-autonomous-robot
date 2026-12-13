@@ -8,6 +8,15 @@
 > Kế hoạch kỹ thuật: [`docs/PLAN_CAMERA_LIDAR_AI.md`](docs/PLAN_CAMERA_LIDAR_AI.md) ·
 > Đặc tả costmap SAS: [`docs/SAS_COSTMAP_PREVIEW_SPEC.md`](docs/SAS_COSTMAP_PREVIEW_SPEC.md)
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 🎥 Video demo
 
 | Video | Nội dung |
@@ -911,3 +920,21 @@ dùng bảng riêng đã chốt tại
 3 lớp). Không copy bảng SAS vào `costmap_palette.py` hoặc ngược lại. Rainbow quanh
 robot là scan LiDAR theo intensity, không phải costmap. Khởi động lại `app.py` và
 RViz để nạp palette.
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Luồng camera MJPEG không có đăng nhập | `pi/mecanum-media.service` (`ustreamer --host=0.0.0.0 --port=8080`) | 🔴 Cao | Ai cùng mạng với Pi mở `http://<ip-pi>:8080` là xem được camera của robot | Đặt `--host=127.0.0.1` rồi xem qua tunnel, hoặc bật `--user/--passwd` của ustreamer; chặn cổng 8080 bằng firewall |
+| 2 | ROS 2 DDS không bật SROS2 | Discovery Server `10.200.0.1:11812`, `ROS_DOMAIN_ID=17` (`app.py`, `pi/compose.yaml`) | 🔴 Cao | Máy vào được mạng tunnel/LAN có thể publish `/cmd_vel` và điều khiển xe | Chỉ chạy discovery trong tunnel riêng, firewall chặn 11811/11812 từ ngoài; bật SROS2 (keystore, `ROS_SECURITY_ENABLE=true`) khi demo ở mạng chung |
+| 3 | Robot thật có động cơ + AI ra lệnh bằng giọng nói | `src/mecanum_ai`, Nav2 | 🔴 Cao | Nhận nhầm lệnh giọng nói hoặc định vị sai → xe chạy vào người/vật | Giữ nút dừng khẩn cấp phần cứng, giới hạn tốc độ khi thử; đọc mục *An toàn trước khi chạy* |
+| 4 | App MIT App Inventor điều khiển xe qua HTTP không xác thực | `apps/mit_app_inventor/*.aia` (thành phần `Web`) | 🟠 Trung bình | Người cùng mạng gửi request giống app là điều khiển được xe | Thêm token vào request và kiểm tra ở phía nhận; chỉ dùng trong mạng riêng |
+| 5 | Quy tắc sudoers `NOPASSWD` gắn với user `minhquan` | `tools/systemd/install_laptop_units.sh` | 🟡 Thấp | Quy tắc chỉ cho restart `fastdds-discovery.service` (phạm vi hẹp); trên máy khác tên user sẽ sai | Đọc script trước khi chạy với `sudo`; giữ quy tắc đúng một lệnh như hiện tại |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Đổi user/IP/tunnel trong script cho đúng máy của bạn (mặc định là máy tác giả).
+- [ ] Chặn cổng 8080 (camera) và 11811/11812 (DDS) khỏi mạng chung.
+- [ ] Luôn có người giám sát và nút dừng khẩn cấp khi xe chạy tự hành.
